@@ -1,0 +1,18 @@
+name: LINE Notify
+
+on:
+  repository_dispatch:
+    types: [send-line]
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to LINE
+        run: |
+          curl -s -X POST https://api.line.me/v2/bot/message/broadcast \
+            -H "Authorization: Bearer ${{ secrets.LINE_CHANNEL_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "${{ toJson(github.event.client_payload) }}" \
+            | tee /tmp/line_resp.json
+          echo "Response: $(cat /tmp/line_resp.json)"
